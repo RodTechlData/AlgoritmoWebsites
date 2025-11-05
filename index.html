@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía Interactiva de Construcción Web</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Paleta de colores y estilos personalizados -->
+    <style>
+        /* Tipografía base */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Estilo para el scroll suave */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Estilos personalizados para el acordeón (summary/details) */
+        details > summary {
+            list-style: none; /* Oculta el marcador por defecto */
+        }
+        details > summary::-webkit-details-marker {
+            display: none; /* Oculta el marcador en Chrome/Safari */
+        }
+        
+        /* Icono de flecha para el acordeón (manejado por JS) */
+        details summary .arrow-icon {
+            transition: transform 0.3s ease;
+        }
+        details[open] summary .arrow-icon {
+            transform: rotate(90deg);
+        }
+
+        /* Estilo para la barra de navegación lateral activa */
+        .sidebar-nav a.active {
+            background-color: var(--color-accent);
+            color: var(--color-bg-light);
+            font-weight: 600;
+        }
+        
+        /* Definición de la paleta de colores "Warm Neutral" */
+        :root {
+            --color-bg-light: #FBFBF8; /* Fondo principal (Marfil claro) */
+            --color-bg-medium: #F3F3EE; /* Fondo de la barra lateral (Beige claro) */
+            --color-text-dark: #3D3B30;  /* Texto principal (Marrón oscuro) */
+            --color-text-medium: #757161; /* Texto secundario (Gris pardo) */
+            --color-accent: #B08D57;     /* Acento (Terracota/Oro viejo) */
+            --color-accent-light: #DDCDB4; /* Acento claro (Beige) */
+        }
+
+        /* Aplicación de la paleta con clases de Tailwind para sobreescribir */
+        .bg-light { background-color: var(--color-bg-light); }
+        .bg-medium { background-color: var(--color-bg-medium); }
+        .text-dark { color: var(--color-text-dark); }
+        .text-medium { color: var(--color-text-medium); }
+        .text-accent { color: var(--color-accent); }
+        .bg-accent { background-color: var(--color-accent); }
+        .border-accent-light { border-color: var(--color-accent-light); }
+        .hover-bg-accent-light:hover { background-color: var(--color-accent-light); }
+    </style>
+    
+    <!-- Placeholder Comments Requeridos -->
+    <!-- Chosen Palette: Warm Neutrals (Marfil, Beige, Marrón Oscuro, Acento Terracota) -->
+    <!-- Application Structure Plan: He diseñado una SPA con un layout de dos columnas. Una barra lateral izquierda fija (sticky) actúa como navegación principal, permitiendo al usuario saltar a cualquiera de las 4 fases del informe. La columna derecha principal contiene el contenido. Cada fase se presenta como una sección, y los sub-pasos de cada fase se han implementado como elementos de acordeón interactivos. Esta estructura prioriza la facilidad de navegación y la exploración "a la carta", permitiendo al usuario enfocarse en una fase o sub-paso a la vez sin sentirse abrumado por el texto completo del informe. -->
+    <!-- Visualization & Content Choices: 
+        - Report Info: 4 Fases de un algoritmo de construcción web.
+        - Goal: Organizar, Informar, Navegar.
+        - Viz/Presentation Method: Layout de Navegación Lateral + Acordeones de Contenido.
+        - Interaction: 1) Clic en la navegación lateral para un scroll suave a la sección de la fase. 2) Clic en los títulos de los pasos (acordeón) para expandir/colapsar los detalles.
+        - Justification: El informe es un proceso secuencial pero temáticamente agrupado. La navegación lateral permite un acceso rápido a cualquier "tema" (Fase), y los acordeones evitan la sobrecarga de información presentando solo los títulos de los pasos, promoviendo la exploración activa.
+        - Library/Method: Vanilla JS (para scroll-spy y acordeones), HTML/CSS con Tailwind (para layout y estilo).
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+</head>
+<body class="bg-light text-dark">
+
+    <div class="flex max-w-7xl mx-auto">
+        <!-- Columna de Navegación Fija (Sidebar) -->
+        <aside class="w-1/4 h-screen sticky top-0 bg-medium p-6 hidden md:block">
+            <h2 class="text-xl font-bold text-dark mb-6">Fases del Proyecto</h2>
+            <nav class="sidebar-nav flex flex-col space-y-2">
+                <a href="#fase-1" class="p-3 rounded-lg text-medium hover-bg-accent-light transition-colors duration-200">
+                    Fase 1: Planificación
+                </a>
+                <a href="#fase-2" class="p-3 rounded-lg text-medium hover-bg-accent-light transition-colors duration-200">
+                    Fase 2: Desarrollo
+                </a>
+                <a href="#fase-3" class="p-3 rounded-lg text-medium hover-bg-accent-light transition-colors duration-200">
+                    Fase 3: Pruebas
+                </a>
+                <a href="#fase-4" class="p-3 rounded-lg text-medium hover-bg-accent-light transition-colors duration-200">
+                    Fase 4: Despliegue
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Columna de Contenido Principal -->
+        <main class="w-full md:w-3/4 p-6 md:p-10">
+            <header class="mb-10">
+                <h1 class="text-4xl font-bold text-accent mb-3">Guía Interactiva de Construcción Web Estática</h1>
+                <p class="text-lg text-medium">Una exploración del algoritmo para crear sitios web eficientes, basada en el informe de mejores prácticas.</p>
+            </header>
+
+            <!-- Fase 1: Planificación y Diseño -->
+            <section id="fase-1" class="mb-12 scroll-mt-20">
+                <h2 class="text-3xl font-semibold text-dark mb-3">Fase 1: Planificación y Diseño Conceptual</h2>
+                <p class="text-medium mb-6">Esta fase es la base de todo el proyecto. Aquí se define el "qué" y el "cómo", asegurando que el desarrollo tenga un norte claro y objetivos bien definidos antes de escribir la primera línea de código.</p>
+                
+                <div class="space-y-4">
+                    <!-- Paso 1.1 -->
+                    <details class="acordeon-item bg-light border border-accent-light rounded-lg">
+                        <summary class="flex justify-between items-center p-4 cursor-pointer hover:bg-gray-50">
+                            <span class="font-semibold text-lg text-accent">1. Definición de Objetivos y Alcance</span>
+                            <span class="arrow-icon text-accent font-bold text-xl transform transition-transform duration-300">&#x276F;</span>
+                        </summary>
+                        <div class="p-4 border-t border-accent-light text-medium">
+                            <ul class="list-disc list-inside space-y-2">
+                                <li><b>Propósito:</b> ¿Cuál es el objetivo principal del sitio (portafolio, landing page, documentación, etc.)?</li>
+                                <li><b>Público Objetivo:</b> ¿Quiénes son los usuarios? Esto define el tono, la accesibilidad y el diseño.</li>
+                                <li><b>Contenido:</b> Recopilación y organización de textos, imágenes y activos multimedia iniciales.</li>
+                            </ul>
+                        </div>
+                    </details>
+                    
+                    <!-- Paso 1.2 -->
+                    <details class="acordeon-item bg-light border border-accent-light rounded-lg">
+                        <summary class="flex justify-between items-center p-4 cursor-pointer hover:bg-gray-50">
+                            <span class="font-semibold text-lg text-accent">2. Estructura del Sitio (Sitemap)</span>
+                            <span class="arrow-icon text-accent font-bold text-xl transform transition-transform duration-300">&#x276F;</span>
+                        </summary>
+                        <div class="p-4 border-t border-accent-light text-medium">
+                            <ul class="list-disc list-inside space-y-2">
+                                <li>Crear una jerarquía clara de las páginas (Ej: Inicio -> Sobre Mí, Servicios, Contacto).</li>
+                                <li>Definir la URL y la relación entre cada página.</li>
+                            </ul>
+                        </div>
+                    </details>
+                    
+                    <!-- Paso 1.3 -->
+                    <details class="acordeon-item bg-light border border-accent-light rounded-lg">
+                        <summary class="flex justify-between items-center p-4 cursor-pointer hover:bg-gray-50">
+                            <span class="font-semibold text-lg text-accent">3. Wireframing y Mockups</span>
+                            <span class="arrow-icon text-accent font-bold text-xl transform transition-transform duration-300">&#x276F;</span>
+                        </summary>
+                        <div class="p-4 border-t border-accent-light text-medium">
+                            <ul class="list-disc list-inside space-y-2">
+                                <li><b>Wireframes (Estructura):</b> Dibujar esquemas de baja fidelidad para definir la disposición de los elementos.</li>
+                                <li><b>Mockups (Diseño visual):</b> Crear representaciones de alta fidelidad con colores, tipografía y estilos definitivos.</li>
+                            </ul>
+                        </div>
+                    </details>
+                </div>
+            </section>
+
+            <!-- Fase 2: Desarrollo e Implementación -->
+            <section id="fase-2" class="mb-12 scroll-mt-20">
+                <h2 class="text-3xl font-semibold text-dark mb-3">Fase 2: Desarrollo e Implementación</h2>
+                <p class="text-medium mb-6">La fase de codificación. Aquí es donde los planos y diseños conceptuales se transforman en un producto tangible y funcional, construyendo la estructura, el estilo y la interactividad del sitio.</p>
+
+                <div class="space-y-4">
+                    <!-- Paso 2.1 -->
+                    <details class="acordeon-item bg-light border border-accent-light rounded-lg">
+                        <summary class="flex justify-between items-center p-4 cursor-pointer hover:bg-gray-50">
+                            <span class="font-semibold text-lg text-accent">4. Configuración del Entorno y Archivos</span>
+                            <span class="arrow-icon text-accent font-bold text-xl transform transition-transform duration-300">&#x276F;</span>
+                        </summary>
+                        <div class="p-4 border-t border-accent-light text-medium">
+                            <ul class="list-disc list-inside space-y-2">
+                                <li><b>Estructura Base:</b> Crear carpetas lógicas (`/css`, `/js`, `/img`, `/pages`).</li>
+                                <li><b>Archivos Base:</b> Crear `index.html` y `style.css`.</li>
+                            </ul>
+                        </div>
+                    </details>
+                    
+                    <!-- Paso 2.2 -->
+                    <details class="acordeon-item bg-light border border-accent-light rounded-lg">
+                        <summary class="flex justify-between items-center p-4 cursor-pointer hover:bg-gray-50">
+                            <span class="font-semibold text-lg text-accent">5. Desarrollo de la Estructura (HTML)</span>
+                            <span class="arrow-icon text-accent font-bold text-xl transform transition-transform duration-300">&#x276F;</span>
+                        </summary>
+                        <div class="p-4 border-t border-accent-light text-medium">
+                            <ul class="list-disc list-inside space-y-2">
+                                <li><b>Semántica:</b> Usar etiquetas HTML5 correctas (`<header>`, `<nav>`, `<main>`) para accesibilidad y SEO.</li>
+                                <li><b>Contenido:</b> Insertar el texto y las imágenes.</li>
+                                <li><b>Responsividad:</b> Configurar la etiqueta `viewport` en el `<head>`.</li>
+                            </ul>
+                        </div>
+                    </details>
+                    
+                    <!-- Paso 2.3 -->
+                    <details class="acordeon-item bg-light border border-accent-light rounded-lg">
+                        <summary class="flex justify-between items-center p-4 cursor-pointer hover:bg-gray-50">
+                            <span class="font-semibold text-lg text-accent">6. Aplicación de Estilos (CSS)</span>
+                            <span class="arrow-icon text-accent font-bold text-xl transform transition-transform duration-300">&#x276F;</span>
+                        </summary>
+                        <div class="p-4 border-t border-accent-light text-medium">
+                            <ul class="list-disc list-inside space-y-2">
+                                <li><b>Diseño Responsivo:</b> Usar media queries y unidades relativas.</li>
+                                <li><b>Variables CSS:</b> Utilizar variables para mantener la coherencia del diseño.</li>
+                                <li><b>Tipografía y Color:</b> Aplicar los estilos definidos en el Mockup.</li>
+                            </ul>
+                        </div>
+                    </details>
+                    
+                    <!-- Paso 2.4 -->
+                    <details class="acordeon-item bg-light border border-accent-light rounded-lg">
+                        <summary class="flex justify-between items-center p-4 cursor-pointer hover:bg-gray-50">
+                            <span class="font-semibold text-lg text-accent">7. Interactividad (JavaScript)</span>
+                            <span class="arrow-icon text-accent font-bold text-xl transform transition-transform duration-300">&#x276F;</span>
+                        </summary>
+                        <div class="p-4 border-t border-accent-light text-medium">
+                            <ul class="list-disc list-inside space-y-2">
+                                <li><b>Funcionalidades Estáticas:</b> Implementar menús desplegables, acordeones, carruseles.</li>
+                                <li><b>Código Limpio:</b> Asegurarse de que el código sea modular y esté bien documentado.</li>
+                            </ul>
+                        </div>
+                    </details>
+                </div>
+            </section>
+
+            <!-- Fase 3: Pruebas y Optimización -->
+            <section id="fase-3" class="mb-12 scroll-mt-20">
+                <h2 class="text-3xl font-semibold text-dark mb-3">Fase 3: Pruebas y Optimización</h2>
+                <p class="text-medium mb-6">Un sitio funcional no es suficiente; debe ser rápido, accesible y robusto. Esta fase se centra en pulir el producto, encontrar errores y asegurar la mejor experiencia de usuario posible.</p>
+
+                <div class="space-y-4">
+                    <!-- Paso 3.1 -->
+                    <details class="acordeon-item bg-light border border-accent-light rounded-lg">
+                        <summary class="flex justify-between items-center p-4 cursor-pointer hover:bg-gray-50">
+                            <span class="font-semibold text-lg text-accent">8. Pruebas de Compatibilidad y Usabilidad</span>
+                            <span class="arrow-icon text-accent font-bold text-xl transform transition-transform duration-300">&#x276F;</span>
+                        </summary>
+                        <div class="p-4 border-t border-accent-light text-medium">
+                            <ul class="list-disc list-inside space-y-2">
+                                <li><b>Navegadores:</b> Probar en Chrome, Firefox, Safari.</li>
+                                <li><b>Dispositivos:</b> Verificar la correcta visualización en diferentes tamaños de pantalla.</li>
+                                <li><b>Accesibilidad (A11y):</b> Revisar atributos `alt` y orden de tabulación.</li>
+                            </ul>
+                        </div>
+                    </details>
+                    
+                    <!-- Paso 3.2 -->
+                    <details class="acordeon-item bg-light border border-accent-light rounded-lg">
+                        <summary class="flex justify-between items-center p-4 cursor-pointer hover:bg-gray-50">
+                            <span class="font-semibold text-lg text-accent">9. Optimización de Rendimiento</span>
+                            <span class="arrow-icon text-accent font-bold text-xl transform transition-transform duration-300">&#x276F;</span>
+                        </summary>
+                        <div class="p-4 border-t border-accent-light text-medium">
+                            <ul class="list-disc list-inside space-y-2">
+                                <li><b>Minificación:</b> Reducir el tamaño de CSS, HTML y JS.</li>
+                                <li><b>Imágenes:</b> Comprimir y usar formatos modernos (WebP).</li>
+                                <li><b>Caching:</b> Configurar encabezados de caché para mejorar la velocidad de carga.</li>
+                            </ul>
+                        </div>
+                    </details>
+                </div>
+            </section>
+
+            <!-- Fase 4: Despliegue y Mantenimiento -->
+            <section id="fase-4" class="mb-12 scroll-mt-20">
+                <h2 class="text-3xl font-semibold text-dark mb-3">Fase 4: Despliegue y Mantenimiento</h2>
+                <p class="text-medium mb-6">La fase final para hacer que el sitio esté disponible al público. El lanzamiento no es el final, sino el comienzo del ciclo de vida del sitio, que incluye monitoreo y actualizaciones continuas.</p>
+                
+                <div class="space-y-4">
+                    <!-- Paso 4.1 -->
+                    <details class="acordeon-item bg-light border border-accent-light rounded-lg">
+                        <summary class="flex justify-between items-center p-4 cursor-pointer hover:bg-gray-50">
+                            <span class="font-semibold text-lg text-accent">10. Despliegue (Deployment)</span>
+                            <span class="arrow-icon text-accent font-bold text-xl transform transition-transform duration-300">&#x276F;</span>
+                        </summary>
+                        <div class="p-4 border-t border-accent-light text-medium">
+                            <ul class="list-disc list-inside space-y-2">
+                                <li><b>Elección del Hosting:</b> Seleccionar una plataforma de hosting estático (GitHub Pages, Netlify, Vercel).</li>
+                                <li><b>Carga de Archivos:</b> Subir la estructura completa de archivos.</li>
+                                <li><b>Configuración de Dominio:</b> Apuntar el nombre de dominio al servicio de hosting.</li>
+                            </ul>
+                        </div>
+                    </details>
+                    
+                    <!-- Paso 4.2 -->
+                    <details class="acordeon-item bg-light border border-accent-light rounded-lg">
+                        <summary class="flex justify-between items-center p-4 cursor-pointer hover:bg-gray-50">
+                            <span class="font-semibold text-lg text-accent">11. Monitoreo y Mantenimiento</span>
+                            <span class="arrow-icon text-accent font-bold text-xl transform transition-transform duration-300">&#x276F;</span>
+                        </summary>
+                        <div class="p-4 border-t border-accent-light text-medium">
+                            <ul class="list-disc list-inside space-y-2">
+                                <li>Verificar regularmente los enlaces rotos y la seguridad.</li>
+                                <li>Realizar actualizaciones de contenido o estilos según sea necesario.</li>
+                            </ul>
+                        </div>
+                    </details>
+                </div>
+            </section>
+            
+        </main>
+    </div>
+
+    <!-- Script de Vanilla JS para el "Scroll Spy" de la navegación -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const sections = document.querySelectorAll('section[id]');
+            const navLinks = document.querySelectorAll('.sidebar-nav a');
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const id = entry.target.getAttribute('id');
+                        
+                        navLinks.forEach(link => {
+                            link.classList.remove('active');
+                            if (link.getAttribute('href') === `#${id}`) {
+                                link.classList.add('active');
+                            }
+                        });
+                    }
+                });
+            }, { rootMargin: '-30% 0px -60% 0px' }); // Ajusta el umbral de detección para centrar la selección
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+        });
+    </script>
+</body>
+</html>
